@@ -1,0 +1,29 @@
+name: Build Better Practice (Android64)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  android64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Lets you upload the project as a single zip file from a phone
+      - name: Unpack BetterPractice.zip if present
+        run: if [ -f BetterPractice.zip ]; then unzip -o BetterPractice.zip; fi
+
+      - name: Build the mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Android64
+          bindings: geode-sdk/bindings
+          bindings-ref: main
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: better-practice-android64
+          path: ${{ steps.build.outputs.build-output }}
+          if-no-files-found: error
